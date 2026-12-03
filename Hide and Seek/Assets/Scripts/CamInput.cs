@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 
 public class CamInput : MonoBehaviour
 {
     private InputSystem_Actions controls;
+    private CamController controller;
 
     public bool Cam1 { get; private set; }
     public bool Cam2 { get; private set; }
@@ -22,6 +24,10 @@ public class CamInput : MonoBehaviour
     {
         controls = new InputSystem_Actions();
     }
+    private void Start()
+    {
+        controller = FindAnyObjectByType<CamController>();
+    }
 
     private void OnEnable()
     {
@@ -32,6 +38,7 @@ public class CamInput : MonoBehaviour
         controls.Cameras.Camera5.performed += OnCam5;
         controls.Cameras.CameraRotation.performed += OnRotate;
         controls.Cameras.Fire.performed += OnFire;
+        controls.Cameras.Flashlight.performed += OnLight;
 
         controls.Enable();
     }
@@ -45,17 +52,19 @@ public class CamInput : MonoBehaviour
         controls.Cameras.Camera5.performed -= OnCam5;
         controls.Cameras.CameraRotation.performed -= OnRotate;
         controls.Cameras.Fire.performed -= OnFire;
+        controls.Cameras.Flashlight.performed -= OnLight;
 
         controls.Disable();
     }
 
-    private void OnCam1(InputAction.CallbackContext ctx) => Cam1 = true;
-    private void OnCam2(InputAction.CallbackContext ctx) => Cam2 = true;
-    private void OnCam3(InputAction.CallbackContext ctx) => Cam3 = true;
-    private void OnCam4(InputAction.CallbackContext ctx) => Cam4 = true;
-    private void OnCam5(InputAction.CallbackContext ctx) => Cam5 = true;
-    private void OnRotate(InputAction.CallbackContext ctx) => RotateInput = ctx.ReadValue<Vector2>();
-    private void OnFire(InputAction.CallbackContext ctx) => Fire = true;
+    private void OnCam1(InputAction.CallbackContext ctx) => controller.ChangeRenderedCamera(Cams.Cam1);
+    private void OnCam2(InputAction.CallbackContext ctx) => controller.ChangeRenderedCamera(Cams.Cam2);
+    private void OnCam3(InputAction.CallbackContext ctx) => controller.ChangeRenderedCamera(Cams.Cam3);
+    private void OnCam4(InputAction.CallbackContext ctx) => controller.ChangeRenderedCamera(Cams.Cam4);
+    private void OnCam5(InputAction.CallbackContext ctx) => controller.ChangeRenderedCamera(Cams.Cam5);
+    private void OnRotate(InputAction.CallbackContext ctx) => controller.RotateCamera( ctx.ReadValue<Vector2>() * 5f);
+    private void OnFire(InputAction.CallbackContext ctx) => controller.FireCameraLaser();
+    private void OnLight(InputAction.CallbackContext ctx) => controller.ToggleLight();
 
     private void LateUpdate()
     {
