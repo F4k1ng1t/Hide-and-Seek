@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public enum Cams
@@ -15,8 +16,8 @@ public enum Cams
 
 public class CamController : MonoBehaviour
 {
-    
 
+    int dead = 0;
     CamInput c;
     Cams currentCam = Cams.Off;
 
@@ -117,6 +118,16 @@ public class CamController : MonoBehaviour
         }
         return cameraList[(int)camera].gameObject.GetComponentInChildren<Light>();
     }
+
+    public void ToggleLight()
+    {
+        if (FindCamLight(currentCam).isActiveAndEnabled)
+        {
+            TurnOffLight();
+            return;
+        }
+        TurnOnLight();
+    }
     public void TurnOnLight()
     {
         Debug.Log("Light On");
@@ -133,13 +144,16 @@ public class CamController : MonoBehaviour
     {
         Cams camera = currentCam;
         // Prevent trying to rotate if the cameras are currently turned off
-        if (camera == Cams.Off || (int)camera >= cameraList.Count) return;
+        if (camera == Cams.Off || (int)camera >= cameraList.Count)
+        {
+            return;
+        }
 
         rotationX -= RotateInput.y * sensitivity * Time.deltaTime;
         rotationY += RotateInput.x * sensitivity * Time.deltaTime;
 
-        rotationX = Mathf.Clamp(rotationX, -cameraClamp, cameraClamp);
-        rotationY = Mathf.Clamp(rotationY, -cameraClamp, cameraClamp);
+        //rotationX = Mathf.Clamp(rotationX, -cameraClamp, cameraClamp);
+        //rotationY = Mathf.Clamp(rotationY, -cameraClamp, cameraClamp);
 
         cameraList[(int)camera].transform.localRotation = Quaternion.Euler(rotationX, rotationY, 0f);
     }
@@ -158,6 +172,11 @@ public class CamController : MonoBehaviour
         {
             Debug.Log("Hit!");
             enemy.Die();
+            dead++;
+            if(dead > 4)
+            {
+                SceneManager.LoadScene("Win");
+            }
         }
     }
     

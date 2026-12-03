@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Enemy : MonoBehaviour
 {
@@ -9,9 +10,17 @@ public class Enemy : MonoBehaviour
     bool enemyVisible = false;
     int visibilityStacks = 0;
     int moveFrames = 0;
+    private int dead;
+
     public void Die()
     {
         Destroy(gameObject);
+
+        dead++;
+        if (dead > 4)
+        {
+            SceneManager.LoadScene("Win");
+        }
     }
     void TryMove()
     {
