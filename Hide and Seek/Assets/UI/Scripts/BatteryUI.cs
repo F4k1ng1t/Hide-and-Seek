@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 public class BatteryUI : MonoBehaviour
 {
@@ -14,12 +15,16 @@ public class BatteryUI : MonoBehaviour
     private int frames = 0;
     void Start()
     {
-
+        
     }
 
     // Update is called once per frame
     void FixedUpdate()
     {
+        if (Battery < 1f)
+        {
+            SceneManager.LoadScene("lose");
+        }
         int batteryInt = Mathf.CeilToInt(Battery);
         if(camController.powered && Battery > 0)
         {
